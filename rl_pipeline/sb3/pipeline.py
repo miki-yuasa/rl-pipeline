@@ -51,6 +51,17 @@ def _resolve_eval_seed(config: SB3PipelineConfig) -> int | None:
     return config.vec_config.eval_seed if config.vec_config else None
 
 
+def _resolve_eval_deterministic(
+    config: SB3PipelineConfig, tune_config: SB3OptunaConfig
+) -> bool:
+    """Resolve trial evaluation determinism from Optuna or callback config."""
+    if tune_config.deterministic_eval is not None:
+        return tune_config.deterministic_eval
+    if config.callback_config is not None:
+        return config.callback_config.eval_callback_config.deterministic
+    return False
+
+
 def init_callback(
     eval_env: VecEnv,
     video_env: Env | Wrapper,
@@ -203,11 +214,17 @@ class SB3Pipeline(
         super().__init__(config, verbose=verbose)
 
         if config.env_config is None:
-            raise ValueError("env_config must be provided in SB3PipelineConfig.")
+            raise ValueError(
+                "env_config must be provided in SB3PipelineConfig."
+            )
         if config.algo_config is None:
-            raise ValueError("algo_config must be provided in SB3PipelineConfig.")
+            raise ValueError(
+                "algo_config must be provided in SB3PipelineConfig."
+            )
         if config.callback_config is None:
-            raise ValueError("callback_config must be provided in SB3PipelineConfig.")
+            raise ValueError(
+                "callback_config must be provided in SB3PipelineConfig."
+            )
 
         self.save_config: SaveConfig = config.save_config
         self.learn_config: SB3LearnConfig = config.learn_config
@@ -761,7 +778,9 @@ class SB3Pipeline(
                         n_eval_episodes=tune_config.n_eval_episodes,
                         eval_freq=eval_freq,
                         best_model_save_path=trial_artifact_dir,
-                        deterministic=tune_config.deterministic_eval,
+                        deterministic=_resolve_eval_deterministic(
+                            self.config, tune_config
+                        ),
                         verbose=0,
                     )
                 model = algo_class(

@@ -1,6 +1,6 @@
-from __future__ import annotations
-
 """Optuna hyperparameter tuning configuration models."""
+
+from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from typing import Any, Literal
@@ -76,7 +76,7 @@ class SB3OptunaConfig(BaseModel, YAMLReaderMixin):
     n_warmup_steps: int = Field(ge=0, default=0)
     n_evaluations: int = Field(ge=1, default=2)
     n_eval_episodes: int = Field(ge=1, default=3)
-    deterministic_eval: bool = True
+    deterministic_eval: bool | None = None
     total_timesteps: int | None = Field(default=None, ge=1)
     eval_freq: int | None = Field(default=None, ge=1)
     sample_params_fn: Callable[[Any], dict[str, Any]] | str | None = None
@@ -90,8 +90,7 @@ class SB3OptunaConfig(BaseModel, YAMLReaderMixin):
         cls, fn: Callable[[Any], dict[str, Any]] | str | None
     ) -> Callable[[Any], dict[str, Any]] | None:
         if isinstance(fn, str):
-            resolved = get_class(fn)
-            return resolved
+            return get_class(fn)
         return fn
 
     @field_serializer("sample_params_fn", when_used="json")

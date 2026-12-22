@@ -237,6 +237,29 @@ class SB3PipelineTest(parameterized.TestCase):
             17,
         )
 
+    @parameterized.named_parameters(
+        ("defaults_to_false", None, None, False),
+        ("inherits_callback_true", True, None, True),
+        ("optuna_override_false", True, False, False),
+    )
+    def test_resolve_eval_deterministic(
+        self,
+        callback_det: bool | None,
+        optuna_det: bool | None,
+        expected: bool,
+    ) -> None:
+        if callback_det is None:
+            self.config.callback_config = None
+        elif self.config.callback_config is not None:
+            self.config.callback_config.eval_callback_config.deterministic = (
+                callback_det
+            )
+        tune_cfg = SB3OptunaConfig(deterministic_eval=optuna_det)
+        self.assertEqual(
+            sb3_pipeline._resolve_eval_deterministic(self.config, tune_cfg),
+            expected,
+        )
+
 
 if __name__ == "__main__":
     absltest.main()

@@ -22,7 +22,6 @@ live.
      n_warmup_steps: 1
      n_evaluations: 2
      n_eval_episodes: 3
-     deterministic_eval: true
      total_timesteps: 20000
      dashboard:
        launch: false
